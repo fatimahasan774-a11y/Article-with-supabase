@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage.jsx'
 import ArticlePage from './pages/ArticlePage'
 import ArticlesPage from './pages/ArticlesPage'
 import SignUpPage from './pages/SignUpPage.jsx'
+import SignInPage from './pages/SignInpage.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 
@@ -18,6 +19,8 @@ function App() {
           <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/article/:id" element={<ArticlePage />} />
           <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/signin" element={<SignInPage />} />
+
         </Routes>
       </main>
       <Footer />
