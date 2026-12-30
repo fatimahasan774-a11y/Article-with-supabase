@@ -39,6 +39,35 @@ export async function signOut() {
   return { error }
 }
 
+export async function getUserProfile(userId) {
+  if (!userId) return null
+
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, username, avatar_url, updated_at')
+    .eq('id', userId)
+    .single()
+
+  if (error) {
+    console.error('getUserProfile error:', error.message)
+    return null
+  }
+
+  return data
+}
+
+export function onAuthChange(callback) {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session?.user ?? null)
+  })
+
+  return () => {
+    subscription.unsubscribe()
+  }
+}
+
 export const SignUp = signUp
 export const SignIn = signIn
 export const SignOut = signOut
