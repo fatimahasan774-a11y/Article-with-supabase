@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-// Haddii aad Supabase isticmaalayso:
-// import { supabase } from "../supabaseClient";
+import { SignIn } from "../lib/auth";
 
 const SignInPage = () => {
   const navigate = useNavigate();
@@ -23,6 +22,8 @@ const SignInPage = () => {
     e.preventDefault();
     setError("");
 
+    const cleanEmail = formData.email.trim();
+
     if (formData.password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -31,16 +32,15 @@ const SignInPage = () => {
     try {
       setLoading(true);
 
-      // Tusaale Supabase:
-      // const { error: signInError } = await supabase.auth.signInWithPassword({
-      //   email: formData.email,
-      //   password: formData.password,
-      // });
-      // if (signInError) throw signInError;
+      const { error: signInError } = await SignIn(cleanEmail, formData.password);
+      if (signInError) {
+        setError(signInError.message || "Invalid email or password.");
+        return;
+      }
 
       navigate("/");
     } catch (err) {
-      setError(err.message || "Invalid email or password.");
+      setError(err?.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }

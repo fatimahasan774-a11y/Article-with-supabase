@@ -1,28 +1,38 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaUser } from "react-icons/fa6";
 import { CiMenuBurger } from "react-icons/ci";
 import { IoMdClose } from "react-icons/io";
+import supabase from "../lib/supabase";
 
 const Header = () => {
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
-  const [isLoggedIn, setLoggedIn] = useState(true);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const dropdownRef = useRef(null);
 
-  const userName = "Fatima";
-  const avatarUrl = null;
-  // "https://images.unsplash.com/photo-1758335068076-7564a9ada09f?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+  const isLoggedIn = Boolean(user);
+
+  const rawName =
+    user?.user_metadata?.username ||
+    user?.user_metadata?.display_name ||
+    user?.email?.split("@")[0] ||
+    "";
+
+  const userName = rawName.trim().split(/\s+/)[0] || "user";
+  const avatarUrl = user?.user_metadata?.avatar_url || null;
 
   const handleToggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
-    setIsMenuOpen(false); // Xir hamburger menu-ga
+    setIsMenuOpen(false);
   };
 
   const handleToggleMenu = () => {
     setIsMenuOpen((prev) => !prev);
-    setDropdownOpen(false); // Xir profile dropdown-ka
+    setDropdownOpen(false);
   };
 
   const closeAllMenus = () => {
@@ -30,10 +40,33 @@ const Header = () => {
     setIsMenuOpen(false);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     closeAllMenus();
-    setLoggedIn(false);
+    await supabase.auth.signOut();
+    setUser(null);
+    navigate("/signin", { replace: true });
   };
+
+  useEffect(() => {
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setUser(data.session?.user ?? null);
+      setLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -61,7 +94,6 @@ const Header = () => {
               </Link>
             </div>
 
-            {/* Desktop nav */}
             <nav className="hidden sm:ml-6 sm:flex sm:space-x-8">
               <Link
                 to="/"
@@ -94,15 +126,13 @@ const Header = () => {
             </nav>
           </div>
 
-          {/* Right */}
           <div className="flex items-center space-x-3 sm:space-x-4">
-            {isLoggedIn ? (
+            {loading ? null : isLoggedIn ? (
               <>
                 <div className="text-sm text-gray-700 whitespace-nowrap">
                   <span>hello {userName.toLowerCase()}, </span>
                 </div>
 
-                {/* Profile Dropdown (gooni ah) */}
                 <div className="relative" ref={dropdownRef}>
                   <button
                     type="button"
@@ -172,7 +202,6 @@ const Header = () => {
               </div>
             )}
 
-            {/* Mobile Hamburger Button (gooni ah) */}
             <div className="-mr-2 flex items-center sm:hidden">
               <button
                 type="button"
@@ -192,7 +221,6 @@ const Header = () => {
         </div>
       </div>
 
-      {/* Mobile Menu (kaliya marka isMenuOpen true yahay) */}
       {isMenuOpen && (
         <div className="sm:hidden border-t border-gray-200 bg-white px-4 pt-2 pb-3 space-y-1 shadow-md relative z-30">
           <Link
