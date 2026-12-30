@@ -1,11 +1,14 @@
 import supabase from './supabase.js'
 
-export async function SignUp(email, password, username = '') {
+export async function signUp(email, password, username = '') {
+  const displayName = username.trim() || email.split('@')[0]
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { username },
+      data: { username: displayName },
+      emailRedirectTo: `${window.location.origin}/signin`,
     },
   })
 
@@ -14,11 +17,10 @@ export async function SignUp(email, password, username = '') {
     return { data: null, error }
   }
 
-  console.log('SignUp success:', data)
   return { data, error: null }
 }
 
-export async function SignIn(email, password) {
+export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -31,3 +33,12 @@ export async function SignIn(email, password) {
 
   return { data, error: null }
 }
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut()
+  return { error }
+}
+
+export const SignUp = signUp
+export const SignIn = signIn
+export const SignOut = signOut
