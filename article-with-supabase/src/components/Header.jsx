@@ -4,26 +4,38 @@ import { FaUser } from "react-icons/fa6";
 import { CiMenuBurger } from "react-icons/ci";
 import { IoMdClose } from "react-icons/io";
 import supabase from "../lib/supabase";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const Header = () => {
   const navigate = useNavigate();
+  const { user: contextUser, profile, isLoading: contextLoading } = useAuth();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [localUser, setLocalUser] = useState(null);
+  const [localLoading, setLocalLoading] = useState(true);
+  const [imgError, setImgError] = useState(false);
 
   const dropdownRef = useRef(null);
 
+  const user = contextUser ?? localUser;
+  const loading = contextLoading ?? localLoading;
   const isLoggedIn = Boolean(user);
 
   const rawName =
+    profile?.username ||
     user?.user_metadata?.username ||
     user?.user_metadata?.display_name ||
     user?.email?.split("@")[0] ||
     "";
 
   const userName = rawName.trim().split(/\s+/)[0] || "user";
-  const avatarUrl = user?.user_metadata?.avatar_url || null;
+  const avatarUrl =
+    profile?.avatar_url || user?.user_metadata?.avatar_url || null;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
 
   const handleToggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -43,7 +55,7 @@ const Header = () => {
   const handleLogout = async () => {
     closeAllMenus();
     await supabase.auth.signOut();
-    setUser(null);
+    setLocalUser(null);
     navigate("/signin", { replace: true });
   };
 
@@ -52,14 +64,14 @@ const Header = () => {
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      setUser(data.session?.user ?? null);
-      setLoading(false);
+      setLocalUser(data.session?.user ?? null);
+      setLocalLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
-      setUser(session?.user ?? null);
-      setLoading(false);
+      setLocalUser(session?.user ?? null);
+      setLocalLoading(false);
     });
 
     return () => {
@@ -141,11 +153,12 @@ const Header = () => {
                     aria-haspopup="menu"
                     className="flex items-center justify-center h-8 w-8 rounded-full bg-gray-200 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
                   >
-                    {avatarUrl ? (
+                    {avatarUrl && !imgError ? (
                       <img
                         className="w-8 h-8 rounded-full object-cover"
                         src={avatarUrl}
                         alt="User avatar"
+                        onError={() => setImgError(true)}
                       />
                     ) : (
                       <FaUser className="h-4 w-4 text-orange-500" />
