@@ -32,9 +32,14 @@ export function AuthContextProvider({ children }) {
     return () => cleanUp()
   }, [])
 
-  const value = { user, profile, isLoading, setIsLoading }
+  const value = { user,
+     profile,
+      isLoading, 
+      setIsLoading }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={value}>
+    {children}
+  </AuthContext.Provider>
 }
 
 export function useAuth() {

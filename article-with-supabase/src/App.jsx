@@ -8,6 +8,11 @@ import SignUpPage from './pages/SignUpPage.jsx'
 import SignInPage from './pages/SignInPage.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import UnauthenticatedRoute from './components/UnauthenticatedRoute.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
+import ManageArticlesPage from './pages/ManageArticlesPage.jsx'
+import ArticleEditorPage from './pages/ArticleEditorPage.jsx'
 
 function App() {
   return (
@@ -18,8 +23,62 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/article/:id" element={<ArticlePage />} />
-          <Route path="/signup" element={<SignUpPage />} />
-          <Route path="/signin" element={<SignInPage />} />
+          <Route
+            path="/signup"
+            element={
+              <UnauthenticatedRoute>
+                <SignUpPage />
+              </UnauthenticatedRoute>
+            }
+          />
+          <Route
+            path="/signin"
+            element={
+              <UnauthenticatedRoute>
+                <SignInPage />
+              </UnauthenticatedRoute>
+            }
+          />
+          <Route
+            path="/editor"
+            element={
+              <ProtectedRoute>
+                <ArticleEditorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/editor/:id"
+            element={
+              <ProtectedRoute>
+                <ArticleEditorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/manage-articles"
+            element={
+              <ProtectedRoute>
+                <ManageArticlesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-articles"
+            element={
+              <ProtectedRoute>
+                <ManageArticlesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
       <Footer />
